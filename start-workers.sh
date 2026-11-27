@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts the Remote Control server that hosts the worker sessions. Run on the
 # backlog Mac. Extra arguments go to `claude remote-control`, for example
-# `./start-workers.sh --permission-mode acceptEdits`.
+# `./start-workers.sh --debug`.
 set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -32,7 +32,10 @@ fi
 
 cd "$js_dir"
 # same-dir: a session can only enter its own named worktree from this checkout.
-exec claude remote-control \
-  --spawn same-dir \
+# caffeinate keeps the Mac awake for as long as the server runs.
+exec caffeinate -ims claude remote-control \
+  --name backlog-mac \
   --remote-control-session-name-prefix backlog-mac \
+  --spawn same-dir \
+  --permission-mode auto \
   "$@"

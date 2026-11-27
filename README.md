@@ -42,7 +42,7 @@ Workers are Remote Control sessions whose name starts with `backlog-mac`, for ex
 ~/Code/backlog-agents/start-workers.sh
 ```
 
-The script updates and installs the skills, takes the `js` checkout off `main`, and runs `claude remote-control` there in same-dir mode, where every session starts in that directory. Arguments are passed on, for example `--permission-mode <mode>`.
+The script updates and installs the skills, takes the `js` checkout off `main`, and runs `claude remote-control` there under `caffeinate`, in same-dir mode, where every session starts in that directory, and with permission mode `auto`. Extra arguments are passed on to `claude remote-control`.
 
 Create the sessions from claude.ai/code and give each a unique name; names the server generates start with `backlog-mac`. `dispatch-ticket` picks the first idle one, so run the main Mac's session with `/remote-control` to see them.
 
