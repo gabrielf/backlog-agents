@@ -18,6 +18,7 @@ The ticket text is the handoff. The `Status` line in its Agent brief is the only
 | `skills/dispatch-ticket/`  | Send a prepared ticket to a worker. Runs on the main Mac. |
 | `skills/implement-ticket/` | Implement a ticket unattended. Runs on the backlog Mac. |
 | `install.sh`               | Symlink the skills into `~/.claude/skills`.             |
+| `start-workers.sh`         | Start the worker server. Runs on the backlog Mac.       |
 
 ## Install
 
@@ -35,13 +36,15 @@ Commit and push changes to the skills from either Mac. `implement-ticket` starts
 
 ## Workers on the backlog Mac
 
-Workers are Remote Control sessions whose name starts with `backlog-mac`, for example `backlog-mac-2`. Start the server in the `js` checkout in its default mode, where every session starts in that directory:
+Workers are Remote Control sessions whose name starts with `backlog-mac`, for example `backlog-mac-2`. Start the server on the backlog Mac with:
 
 ```sh
-cd ~/Code/js && git switch --detach && claude remote-control
+~/Code/backlog-agents/start-workers.sh
 ```
 
-Create the sessions from claude.ai/code and give each a unique name. `dispatch-ticket` picks the first idle one, so run the main Mac's session with `/remote-control` to see them.
+The script updates and installs the skills, takes the `js` checkout off `main`, and runs `claude remote-control` there in same-dir mode, where every session starts in that directory. Arguments are passed on, for example `--permission-mode <mode>`.
+
+Create the sessions from claude.ai/code and give each a unique name; names the server generates start with `backlog-mac`. `dispatch-ticket` picks the first idle one, so run the main Mac's session with `/remote-control` to see them.
 
 Each worker keeps one worktree for all its tickets, `~/Code/js-worktrees/<session name>`, which `implement-ticket` creates on first use and leaves clean after every run. Do not start the server with `--spawn worktree`: a session can only move into its named worktree from the main checkout.
 
