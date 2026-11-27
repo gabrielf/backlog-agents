@@ -14,6 +14,10 @@ only ticket write is the `Status` line of its "Agent brief" section.
 
 ## 1. Start
 
+- Update the skills first: `git -C ~/Code/backlog-agents pull --ff-only`. If the pull
+  changed `skills/implement-ticket/SKILL.md`, read that file again and follow the new
+  version, since the text loaded into this session is the old one. If the pull fails,
+  continue with the version you have and say so in the report.
 - Read `docs/agents/issue-tracker.md`, then the issue with its comments and images. The
   ticket text is the specification. The Agent brief at the end of the description holds
   only this workflow's `Status` line and, while blocked, an open question.

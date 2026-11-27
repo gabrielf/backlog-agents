@@ -29,6 +29,10 @@ Clone to `~/Code/backlog-agents` on both Macs; the skills assume that path. Then
 
 The script links each directory under `skills/` into `~/.claude/skills`. It is safe to rerun, and it skips a skill whose name is already taken by a real directory there. Rerun it after adding a skill; edits to existing skills need no reinstall, since the links point into this checkout.
 
+## Updating
+
+Commit and push changes to the skills from either Mac. `implement-ticket` starts every run with `git pull --ff-only` in this checkout, so a worker picks up the newest pushed version without a manual step. Keep the backlog Mac's checkout free of local changes, or that pull fails and the worker runs the version it has.
+
 ## Workers on the backlog Mac
 
 Workers are Remote Control sessions whose name starts with `backlog-mac`, for example `backlog-mac-2`. Start the server in the `js` checkout in worktree mode, so each session works in its own git worktree:
