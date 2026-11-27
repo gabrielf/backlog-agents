@@ -25,9 +25,32 @@ only ticket write is the `Status` line of its "Agent brief" section.
 - Check for existing work: `gh pr list --repo soundtrackyourbrand/js --search "<ID>" --state all`
   and `git ls-remote --heads origin | grep -i <id>`. On a resume, continue on that branch.
   Otherwise an open PR or remote branch for the ticket means stop.
-- Fetch `origin/main` and branch from it with Graphite, named after the lowercased issue ID
-  (Linear's `gitBranchName` works).
+- Enter this session's worktree and put the ticket's branch in it (see Workspace). Name a
+  new branch after the lowercased issue ID (Linear's `gitBranchName` works).
 - Confirm the ticket's premise in the code before building on it.
+
+## Workspace
+
+Several worker sessions share the `~/Code/js` checkout and its Graphite tracking. Each
+works only in its own worktree, on one branch at a time, and touches no other branch.
+
+- **Worktree**: `~/Code/js-worktrees/<session name>`, with this session's name from
+  `ListAgents`. Create it if it is missing:
+  `git -C ~/Code/js worktree add --detach ~/Code/js-worktrees/<session name> origin/main`,
+  then `pnpm install`. Switch into it with `EnterWorktree` (`path`) and do all work there.
+  Never edit, commit or switch branches in `~/Code/js` itself.
+- **Leftovers**: if the worktree has uncommitted files from an earlier ticket, commit them
+  to the branch they are on and push it, and say so in the report. Never discard them.
+- **Trunk**: update it with `git fetch origin main:main`. Never check out `main`, and never
+  run `gt sync`: it restacks every tracked branch, including the other sessions'.
+- **New ticket**: `git switch -c <branch> main`, then `gt track --parent main`.
+- **Resume**: `git fetch origin <branch>`, `git switch <branch>`, then
+  `gt track --parent main`.
+- **Previous branch**: once on the ticket's branch, run `gt untrack <previous branch>`, and
+  delete the local branch if it matches `origin/<previous branch>`.
+- **Rebase on trunk**: `gt restack --only`, after updating trunk. Nothing wider.
+- **Leaving**: every run ends, done or stopped, with all work committed and pushed and
+  `git status --short` empty, since the next ticket reuses this worktree.
 
 ## 2. Assume or stop
 

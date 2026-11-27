@@ -35,10 +35,14 @@ Commit and push changes to the skills from either Mac. `implement-ticket` starts
 
 ## Workers on the backlog Mac
 
-Workers are Remote Control sessions whose name starts with `backlog-mac`, for example `backlog-mac-2`. Start the server in the `js` checkout in worktree mode, so each session works in its own git worktree:
+Workers are Remote Control sessions whose name starts with `backlog-mac`, for example `backlog-mac-2`. Start the server in the `js` checkout in its default mode, where every session starts in that directory:
 
 ```sh
-cd ~/Code/js && claude remote-control --spawn worktree
+cd ~/Code/js && git switch --detach && claude remote-control
 ```
 
 Create the sessions from claude.ai/code and give each a unique name. `dispatch-ticket` picks the first idle one, so run the main Mac's session with `/remote-control` to see them.
+
+Each worker keeps one worktree for all its tickets, `~/Code/js-worktrees/<session name>`, which `implement-ticket` creates on first use and leaves clean after every run. Do not start the server with `--spawn worktree`: a session can only move into its named worktree from the main checkout.
+
+The main checkout stays on a detached HEAD because workers update trunk with `git fetch origin main:main`, and git refuses that while any worktree has `main` checked out. Workers never run `gt sync`, since Graphite's tracking is shared by all worktrees and a sync in one would restack the branches of the others.
