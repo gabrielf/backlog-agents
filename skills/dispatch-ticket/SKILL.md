@@ -20,7 +20,7 @@ Read the issue with its comments, and the `Status` line of its Agent brief.
 | -------------------------- | ------------------------------------------------------------------------------------ |
 | No brief                   | Stop and offer `/prepare-ticket <ID>`.                                               |
 | `Ready for agent`          | Continue.                                                                            |
-| `Blocked: …`               | A resume. Continue only with Gabriel's answer to the open question (see step 4).     |
+| `Blocked: …`               | A resume. Continue only with Gabriel's answer to the open question (see step 3).     |
 | `In progress on …`         | Already sent. Ask Gabriel whether to send it again.                                  |
 | `Done: …`                  | Stop and point to the PR.                                                            |
 
@@ -29,17 +29,13 @@ For a new dispatch, check that nobody else has started:
 `git ls-remote --heads origin | grep -i <id>`. An open PR or a remote branch means stop and
 ask Gabriel. On a resume the branch is expected.
 
-## 2. Assign
+If the ticket is assigned to someone other than Gabriel, ask him, naming that person,
+whether to take it over. Stop on a no.
 
-- Unassigned: assign it to Gabriel (`me`).
-- Assigned to Gabriel: continue.
-- Assigned to someone else: ask Gabriel, naming that person, whether to take it over. Do
-  not reassign without a yes, and stop on a no.
+Assignment and status change only once a worker has the ticket (step 5), so a dispatch
+that stops here or in step 2 leaves the ticket as it was.
 
-Then move the issue to the team's started state. States differ per team, so look them up
-with `list_issue_statuses`; don't guess a name.
-
-## 3. Find the worker
+## 2. Find the worker
 
 The backlog Mac runs several worker sessions, each in its own worktree. Call `ListAgents`;
 the workers are the Remote Control rows whose name starts with `backlog-mac`.
@@ -59,13 +55,13 @@ When two rows share the chosen name, address it with its `[ref]` from the listin
 
 The same listing gives this session's own name, which the worker replies to.
 
-## 4. Record an answer (resume only)
+## 3. Record an answer (resume only)
 
 Write Gabriel's answer into the ticket's own text, where it belongs and as briefly as
 `prepare-ticket` would, and remove the `**Open question:**` line from the brief. The worker
 reads the answer in the ticket.
 
-## 5. Send
+## 4. Send
 
 Send with `SendMessage` to the chosen worker. The first line has to stand alone, since it is
 all the preview shows:
@@ -79,9 +75,16 @@ finish or get blocked.
 On a resume, add: `This resumes a blocked ticket. Gabriel's answer is now in the ticket
 text; continue on the existing branch.`
 
-After a successful send, set the brief's `Status` line to
-`In progress on <worker name> · dispatched <YYYY-MM-DD>`. If the send fails, leave the status
-as it was and report the error.
+If the send fails, change nothing on the ticket and report the error.
+
+## 5. Update the ticket
+
+After a successful send, in one save:
+
+- Assign the ticket to Gabriel (`me`) unless it already is.
+- Move it to the team's started state. States differ per team, so look them up with
+  `list_issue_statuses`; don't guess a name.
+- Set the brief's `Status` line to `In progress on <worker name> · dispatched <YYYY-MM-DD>`.
 
 ## 6. Report
 
